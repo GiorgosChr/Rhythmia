@@ -104,6 +104,10 @@ struct RootView: View {
 
     #if os(iOS)
     private static let willTerminate = UIApplication.willTerminateNotification
+    /// The macOS window background (light #ECECEC, dark #1E1E1E), so both platforms look the same.
+    private static let windowBackground = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x1E / 255, green: 0x1E / 255, blue: 0x1E / 255, alpha: 1)
+        : UIColor(red: 0xEC / 255, green: 0xEC / 255, blue: 0xEC / 255, alpha: 1) })
 
     private var navigation: some View {
         // Native TabView with its bar hidden, so the tab bar can be a gliding PillPicker.
@@ -111,6 +115,8 @@ struct RootView: View {
             ForEach(AppSection.allCases) { s in
                 NavigationStack {
                     s.view
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Self.windowBackground.ignoresSafeArea())
                         .navigationTitle(s.title)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
