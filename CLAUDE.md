@@ -12,7 +12,7 @@ A native metronome, tuner and practice tracker for iOS and macOS, built as one S
 - Look: **violet is the main color**: the `AccentColor` asset, `Palette.accent`, layer 1 and Practice. Further layers are cyan, pink and lime. Dots are neon: they always glow and flare white-hot when they sound. Polygon lines are thin and dimmed, and the gray hand is thin and stops short of the dots. On macOS the window opens at 1040×760 (minimum 860×640).
 
 ## App icon
-A violet neon wireframe: a tesseract whose inner cell is a square pyramid (an outer cube, with its bottom corners wired to the pyramid's base and its top corners to the apex), on the app's background color. iOS has a light version (white) and a dark one (black); macOS has a rounded tile on `#1E1E1E`. The images are in `Rhythmia/Assets.xcassets/AppIcon.appiconset`.
+A violet neon wireframe: a tesseract whose inner cell is a square pyramid (an outer cube, with its bottom corners wired to the pyramid's base and its top corners to the apex), on the app's background color. iOS has a light version (white) and a dark one (black); macOS has a rounded tile on `#1E1E1E`. The images are in `Rhythmia/Assets.xcassets/AppIcon.appiconset`. Regenerate them with `tools/make-icon.swift` (`swift tools/make-icon.swift <out.png> <ios|mac> <background hex>`), then resize the Mac sizes with `sips`.
 
 ## Micro-interactions (use them across the app)
 - **Toggle squash**: toggle knobs squash and stretch with a spring as they travel (`SquashToggleStyle`).
