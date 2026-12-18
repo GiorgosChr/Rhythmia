@@ -167,11 +167,18 @@ struct RootView: View {
         #if DEBUG
         .task {
             guard ScreenshotMode.folder != nil else { return }
-            NSApp.windows.first { $0.isVisible }?.setContentSize(CGSize(width: 1040, height: 760))
-            NSApp.activate(ignoringOtherApps: true)  // an inactive window grays out the accent color
+            let window = NSApp.windows.first { $0.isVisible }
+            window?.setContentSize(CGSize(width: 1040, height: 760))
+            // An inactive window grays out the accent color; activation can take a few tries.
+            for _ in 0..<40 where !NSApp.isActive {
+                NSApp.activate(ignoringOtherApps: true); window?.makeKeyAndOrderFront(nil)
+                try? await Task.sleep(for: .milliseconds(250))
+            }
             for s in AppSection.allCases {
                 section = s
                 try? await Task.sleep(for: .seconds(2))  // tuner mic start, stats skeleton
+                // Only capture once the window shows this tab, so a file never gets another tab's image.
+                for _ in 0..<20 where window?.title != s.title { try? await Task.sleep(for: .milliseconds(250)) }
                 ScreenshotMode.capture("mac-\(s.rawValue)")
             }
             NSApp.terminate(nil)
