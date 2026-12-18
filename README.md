@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="Rhythmia/Assets.xcassets/AppIcon.appiconset/icon-ios-1024-dark.png" alt="Rhythmia icon" width="180">
+</p>
+
 # Rhythmia
 
 A metronome, polyrhythm builder, tuner and practice tracker for macOS and iOS, built with SwiftUI.
 
-**Version 1.0**, the first version of the app.
+**Version 1.0**, the first version of the app. See [Releases](https://github.com/GiorgosChr/Rhythmia/releases) for the version history.
 
 ## Features
 
