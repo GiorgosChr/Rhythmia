@@ -12,7 +12,7 @@ A native metronome, tuner and practice tracker for iOS and macOS, built as one S
 - Look: **violet is the main color**: the `AccentColor` asset, `Palette.accent`, layer 1 and Practice. Further layers are cyan, pink and lime. Dots are neon: they always glow and flare white-hot when they sound. Polygon lines are thin and dimmed, and the gray hand is thin and stops short of the dots. On macOS the window opens at 1040×760 (minimum 860×640).
 
 ## App icon
-A violet neon wireframe: a tesseract whose inner cell is a square pyramid (an outer cube, with its bottom corners wired to the pyramid's base and its top corners to the apex), on the app's background color. iOS has a light version (white) and a dark one (black); macOS has a rounded tile on `#1E1E1E`. The images are in `Rhythmia/Assets.xcassets/AppIcon.appiconset`. Regenerate them with `tools/make-icon.swift` (`swift tools/make-icon.swift <out.png> <ios|mac> <background hex>`), then resize the Mac sizes with `sips`.
+A violet neon wireframe: a tesseract whose inner cell is a square pyramid (an outer cube, with its bottom corners wired to the pyramid's base and its top corners to the apex), on the app's background color. iOS and macOS both use `#1E1E1E` (the iOS light and dark slots hold the same image; macOS adds the rounded tile). The images are in `Rhythmia/Assets.xcassets/AppIcon.appiconset`. Regenerate them with `tools/make-icon.swift` (`swift tools/make-icon.swift <out.png> <ios|mac> <background hex>`), then resize the Mac sizes with `sips`.
 
 ## Micro-interactions (use them across the app)
 - **Toggle squash**: toggle knobs squash and stretch with a spring as they travel (`SquashToggleStyle`).
@@ -40,7 +40,7 @@ A violet neon wireframe: a tesseract whose inner cell is a square pyramid (an ou
 The Xcode project uses synchronized folders, so adding a file to `Rhythmia/`, `Shared/`, `RhythmiaWidget/` or `RhythmiaTests/` needs no project edit. `Shared/` belongs to both the app and widget targets.
 
 ## README screenshots
-Debug builds take `-screenshots`: sample stats in memory (the real log is untouched; `Rhythmia/UI/ScreenshotMode.swift`). On macOS, `-screenshots <folder>` also captures each tab and quits; the app is sandboxed, so use a folder inside `~/Library/Containers/com.giorgoschr.Rhythmia/Data/`. On iOS, launch with `xcrun simctl launch <sim> com.giorgoschr.Rhythmia -screenshots`, pick the tab with `simctl spawn <sim> defaults write com.giorgoschr.Rhythmia section <tab>` and capture with `simctl io <sim> screenshot`. The shots live in `docs/screenshots/` (dark mode, Mac at 1040×760).
+Debug builds take `-screenshots`: sample stats in memory (the real log is untouched; `Rhythmia/UI/ScreenshotMode.swift`). On macOS, `-screenshots <folder> -ApplePersistenceIgnoreState YES` also captures each tab and quits (without the second flag a restored session with no window captures nothing); the app is sandboxed, so use a folder inside `~/Library/Containers/com.giorgoschr.Rhythmia/Data/`. On iOS, launch with `xcrun simctl launch <sim> com.giorgoschr.Rhythmia -screenshots`, pick the tab with `simctl spawn <sim> defaults write com.giorgoschr.Rhythmia section <tab>` and capture with `simctl io <sim> screenshot`. The shots live in `docs/screenshots/` (dark mode, Mac at 1040×760).
 
 ## Rules
 - The engine plays one `Source` at a time (`.metronome` or `.builder`), with up to 4 layers. Each layer's `active` bitmask says which steps sound.
