@@ -39,6 +39,9 @@ A violet neon wireframe: a tesseract whose inner cell is a square pyramid (an ou
 
 The Xcode project uses synchronized folders, so adding a file to `Rhythmia/`, `Shared/`, `RhythmiaWidget/` or `RhythmiaTests/` needs no project edit. `Shared/` belongs to both the app and widget targets.
 
+## README screenshots
+Debug builds take `-screenshots`: sample stats in memory (the real log is untouched; `Rhythmia/UI/ScreenshotMode.swift`). On macOS, `-screenshots <folder>` also captures each tab and quits; the app is sandboxed, so use a folder inside `~/Library/Containers/com.giorgoschr.Rhythmia/Data/`. On iOS, launch with `xcrun simctl launch <sim> com.giorgoschr.Rhythmia -screenshots`, pick the tab with `simctl spawn <sim> defaults write com.giorgoschr.Rhythmia section <tab>` and capture with `simctl io <sim> screenshot`. The shots live in `docs/screenshots/` (dark mode, Mac at 1040×760).
+
 ## Rules
 - The engine plays one `Source` at a time (`.metronome` or `.builder`), with up to 4 layers. Each layer's `active` bitmask says which steps sound.
 - `ClickRenderer.render` runs on the audio thread: no allocation, no blocking locks, no Swift arrays of classes. The main thread only talks to it through `update`, `snapshot` and `reset` (`reset` only while the engine is stopped).

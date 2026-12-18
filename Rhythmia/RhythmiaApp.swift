@@ -7,6 +7,13 @@ struct RhythmiaApp: App {
     @State private var tuner = TunerEngine()
     @AppStorage("theme") private var theme = Theme.system
 
+    private static let container: ModelContainer = {
+        #if DEBUG
+        if ScreenshotMode.isOn { return ScreenshotMode.demoContainer() }
+        #endif
+        return try! ModelContainer(for: PracticeSession.self)
+    }()
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -17,7 +24,7 @@ struct RhythmiaApp: App {
                 .frame(minWidth: 860, minHeight: 640)
             #endif
         }
-        .modelContainer(for: PracticeSession.self)
+        .modelContainer(Self.container)
         #if os(macOS)
         .defaultSize(width: 1040, height: 760)
         .windowResizability(.contentMinSize)
@@ -151,6 +158,19 @@ struct RootView: View {
             let s = section ?? .metronome
             s.view.navigationTitle(s.title)
         }
+        #if DEBUG
+        .task {
+            guard ScreenshotMode.folder != nil else { return }
+            NSApp.windows.first { $0.isVisible }?.setContentSize(CGSize(width: 1040, height: 760))
+            NSApp.activate(ignoringOtherApps: true)  // an inactive window grays out the accent color
+            for s in AppSection.allCases {
+                section = s
+                try? await Task.sleep(for: .seconds(2))  // tuner mic start, stats skeleton
+                ScreenshotMode.capture("mac-\(s.rawValue)")
+            }
+            NSApp.terminate(nil)
+        }
+        #endif
     }
     #endif
 }

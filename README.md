@@ -15,6 +15,15 @@ A metronome, polyrhythm builder, tuner and practice tracker for macOS and iOS, b
 - **Tuner**: chromatic or guitar tunings (6- and 7-string standard, drop, open, and your own), with a choice of input device.
 - **Stats**: practice and recording time, a streak and a chart, plus a macOS widget.
 
+## Screenshots
+
+| | macOS | iOS |
+|---|---|---|
+| **Metronome** | <img src="docs/screenshots/mac-metronome.png" alt="Metronome on macOS" width="520"> | <img src="docs/screenshots/ios-metronome.png" alt="Metronome on iOS" width="180"> |
+| **Rhythm builder** | <img src="docs/screenshots/mac-builder.png" alt="Rhythm builder on macOS" width="520"> | <img src="docs/screenshots/ios-builder.png" alt="Rhythm builder on iOS" width="180"> |
+| **Tuner** | <img src="docs/screenshots/mac-tuner.png" alt="Tuner on macOS" width="520"> | <img src="docs/screenshots/ios-tuner.png" alt="Tuner on iOS" width="180"> |
+| **Stats** | <img src="docs/screenshots/mac-stats.png" alt="Stats on macOS" width="520"> | <img src="docs/screenshots/ios-stats.png" alt="Stats on iOS" width="180"> |
+
 ## Install
 
 You need a Mac with **Xcode 16 or later** and this repository:
