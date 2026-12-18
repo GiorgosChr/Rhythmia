@@ -1,0 +1,187 @@
+import SwiftData
+import SwiftUI
+
+@main
+struct RhythmiaApp: App {
+    @State private var metronome = MetronomeEngine()
+    @State private var tuner = TunerEngine()
+    @AppStorage("theme") private var theme = Theme.system
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(metronome)
+                .environment(tuner)
+                .themed(theme)
+            #if os(macOS)
+                .frame(minWidth: 860, minHeight: 640)
+            #endif
+        }
+        .modelContainer(for: PracticeSession.self)
+        #if os(macOS)
+        .defaultSize(width: 1040, height: 760)
+        .windowResizability(.contentMinSize)
+        #endif
+        #if os(macOS)
+        Settings { SettingsView() }
+        #endif
+    }
+}
+
+enum AppSection: String, CaseIterable, Identifiable {
+    case metronome, builder, tuner, stats
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .metronome: "Metronome"
+        case .builder: "Rhythm builder"
+        case .tuner: "Tuner"
+        case .stats: "Stats"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .metronome: "metronome"
+        case .builder: "hexagon"
+        case .tuner: "tuningfork"
+        case .stats: "chart.bar.fill"
+        }
+    }
+
+    @ViewBuilder var view: some View {
+        switch self {
+        case .metronome: MetronomeView()
+        case .builder: BuilderView()
+        case .tuner: TunerView()
+        case .stats: StatsView()
+        }
+    }
+}
+
+struct RootView: View {
+    @Environment(MetronomeEngine.self) private var metronome
+    @Environment(\.modelContext) private var context
+    #if os(iOS)
+    @AppStorage("theme") private var theme = Theme.system
+    @AppStorage("keepAwake") private var keepAwake = true
+    @AppStorage("section") private var section = AppSection.metronome
+    @State private var showSettings = false
+    #else
+    @State private var section: AppSection? = .metronome
+    #endif
+
+    var body: some View {
+        navigation
+            .onAppear {
+                // Skip auto-logging while the manual timer runs, so time isn't counted twice.
+                metronome.onFinish = { [context] run in
+                    if UserDefaults.standard.double(forKey: "timerStart") == 0 { PracticeSession.log(run, in: context) }
+                }
+                PracticeSession.syncWidget(context)
+                #if os(macOS)
+                // Set the Dock icon explicitly: LaunchServices can keep showing a stale or generic icon for dev builds.
+                if let icon = NSImage(named: "AppIcon") { NSApp.applicationIconImage = icon }
+                #endif
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Self.willTerminate)) { _ in
+                metronome.stop()  // logs the running session
+                try? context.save()
+            }
+        #if os(iOS)
+            .onChange(of: metronome.isPlaying, initial: true) { updateIdleTimer() }
+            .onChange(of: keepAwake) { updateIdleTimer() }
+        #endif
+    }
+
+    #if os(iOS)
+    private static let willTerminate = UIApplication.willTerminateNotification
+
+    private var navigation: some View {
+        // Native TabView with its bar hidden, so the tab bar can be a gliding PillPicker.
+        TabView(selection: $section) {
+            ForEach(AppSection.allCases) { s in
+                NavigationStack {
+                    s.view
+                        .navigationTitle(s.title)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            Button("Settings", systemImage: "gearshape") { showSettings = true }
+                        }
+                }
+                .toolbar(.hidden, for: .tabBar)
+                .tag(s)
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            PillPicker(selection: $section, options: AppSection.allCases) { s in
+                VStack(spacing: 2) {
+                    Image(systemName: s.symbol).font(.title3)
+                    Text(s.title).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            .background(.regularMaterial, in: Capsule())
+            .padding(.horizontal)
+            .padding(.bottom, 4)
+        }
+        .sheet(isPresented: $showSettings) {
+            NavigationStack {
+                SettingsView()
+                    .navigationTitle("Settings")
+                    .toolbar { Button("Done") { showSettings = false } }
+            }
+            .themed(theme)
+        }
+    }
+
+    private func updateIdleTimer() {
+        UIApplication.shared.isIdleTimerDisabled = keepAwake && metronome.isPlaying
+    }
+    #else
+    private static let willTerminate = NSApplication.willTerminateNotification
+
+    private var navigation: some View {
+        NavigationSplitView {
+            List(AppSection.allCases, selection: $section) { s in
+                Label(s.title, systemImage: s.symbol)
+            }
+            .navigationSplitViewColumnWidth(min: 160, ideal: 180)
+        } detail: {
+            let s = section ?? .metronome
+            s.view.navigationTitle(s.title)
+        }
+    }
+    #endif
+}
+
+struct SettingsView: View {
+    @AppStorage("theme") private var theme = Theme.system
+    @AppStorage("visualOffsetMs") private var visualOffsetMs = 0.0
+    @AppStorage("keepAwake") private var keepAwake = true
+
+    var body: some View {
+        Form {
+            Section("Appearance") {
+                PillPicker(selection: $theme, options: Theme.allCases) { Text($0.title) }
+            }
+            Section {
+                LabeledContent("Visual offset", value: "\(Int(visualOffsetMs)) ms")
+                Slider(value: $visualOffsetMs, in: -150...150, step: 5)
+                #if os(iOS)
+                Toggle("Keep screen awake while playing", isOn: $keepAwake)
+                    .toggleStyle(SquashToggleStyle())
+                #endif
+            } header: {
+                Text("Metronome")
+            } footer: {
+                Text("Shifts the animation if the dots look early or late compared to the click, e.g. on Bluetooth headphones.")
+            }
+        }
+        .formStyle(.grouped)
+        #if os(macOS)
+        .frame(width: 440)
+        .fixedSize()
+        #endif
+    }
+}
