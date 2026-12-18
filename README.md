@@ -1,8 +1,6 @@
-<p align="center">
-  <img src="Rhythmia/Assets.xcassets/AppIcon.appiconset/icon-ios-1024-dark.png" alt="Rhythmia icon" width="180">
-</p>
-
 # Rhythmia
+
+<img src="Rhythmia/Assets.xcassets/AppIcon.appiconset/icon-ios-1024-dark.png" alt="Rhythmia icon" width="140" align="right">
 
 A metronome, polyrhythm builder, tuner and practice tracker for macOS and iOS, built with SwiftUI.
 
