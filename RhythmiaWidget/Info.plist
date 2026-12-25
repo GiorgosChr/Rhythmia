@@ -8,7 +8,7 @@
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
 	<key>RhythmiaAppGroup</key>
-	<string>$(TeamIdentifierPrefix)com.giorgoschr.Rhythmia</string>
+	<string>$(RHYTHMIA_APP_GROUP)</string>
 	<key>RhythmiaTeamPrefix</key>
 	<string>$(TeamIdentifierPrefix)</string>
 </dict>

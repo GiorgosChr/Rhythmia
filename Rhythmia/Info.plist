@@ -2,12 +2,23 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.giorgoschr.Rhythmia.pattern</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>rhythmia</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
 	</array>
 	<key>RhythmiaAppGroup</key>
-	<string>$(TeamIdentifierPrefix)com.giorgoschr.Rhythmia</string>
+	<string>$(RHYTHMIA_APP_GROUP)</string>
 	<key>RhythmiaTeamPrefix</key>
 	<string>$(TeamIdentifierPrefix)</string>
 </dict>

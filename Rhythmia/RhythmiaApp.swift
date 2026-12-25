@@ -1,11 +1,18 @@
+import AppIntents
 import SwiftData
 import SwiftUI
 
 @main
 struct RhythmiaApp: App {
-    @State private var metronome = MetronomeEngine()
+    @State private var metronome = MetronomeEngine.shared
     @State private var tuner = TunerEngine()
     @AppStorage("theme") private var theme = Theme.system
+
+    init() {
+        // Widgets, the Live Activity and Siri control the metronome through these.
+        MetronomeControl.toggle = { MetronomeEngine.shared.toggle(.metronome) }
+        MetronomeControl.stop = { MetronomeEngine.shared.stop() }
+    }
 
     private static let container: ModelContainer = {
         #if DEBUG
@@ -70,6 +77,13 @@ enum AppSection: String, CaseIterable, Identifiable {
 struct RootView: View {
     @Environment(MetronomeEngine.self) private var metronome
     @Environment(\.modelContext) private var context
+    @AppStorage("onboarded") private var onboarded = false
+    private var showOnboarding: Binding<Bool> {
+        #if DEBUG
+        if ScreenshotMode.isOn { return .constant(false) }
+        #endif
+        return Binding { !onboarded } set: { if !$0 { onboarded = true } }
+    }
     #if os(iOS)
     @AppStorage("theme") private var theme = Theme.system
     @AppStorage("keepAwake") private var keepAwake = true
@@ -81,6 +95,13 @@ struct RootView: View {
 
     var body: some View {
         navigation
+            .modifier(BeatFeedback(engine: metronome))
+            .sheet(isPresented: showOnboarding) { Onboarding() }
+            .onOpenURL { url in  // shared rhythm links open in the rhythm builder
+                guard let preset = PatternLink.preset(from: url) else { return }
+                metronome.apply(preset, to: .builder)
+                section = .builder
+            }
             .onAppear {
                 // Skip auto-logging while the manual timer runs, so time isn't counted twice.
                 metronome.onFinish = { [context] run in
@@ -192,6 +213,8 @@ struct SettingsView: View {
     @AppStorage("theme") private var theme = Theme.system
     @AppStorage("visualOffsetMs") private var visualOffsetMs = 0.0
     @AppStorage("keepAwake") private var keepAwake = true
+    @AppStorage("haptics") private var haptics = true
+    @AppStorage("flash") private var flash = false
 
     var body: some View {
         Form {
@@ -200,11 +223,15 @@ struct SettingsView: View {
             }
             Section {
                 LabeledContent("Visual offset", value: "\(Int(visualOffsetMs)) ms")
-                Slider(value: $visualOffsetMs, in: -150...150, step: 5)
+                Slider(value: Binding { visualOffsetMs } set: { visualOffsetMs = ($0 / 5).rounded() * 5 }, in: -150...150)
                 #if os(iOS)
                 Toggle("Keep screen awake while playing", isOn: $keepAwake)
                     .toggleStyle(SquashToggleStyle())
+                Toggle("Haptic on every beat", isOn: $haptics)
+                    .toggleStyle(SquashToggleStyle())
                 #endif
+                Toggle("Flash the screen on every beat", isOn: $flash)
+                    .toggleStyle(SquashToggleStyle())
             } header: {
                 Text("Metronome")
             } footer: {
@@ -216,5 +243,14 @@ struct SettingsView: View {
         .frame(width: 440)
         .fixedSize()
         #endif
+    }
+}
+
+/// "Start Rhythmia" in Siri, Spotlight and the Shortcuts app.
+struct RhythmiaShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: ToggleMetronomeIntent(),
+                    phrases: ["Start \(.applicationName)", "Stop \(.applicationName)", "Start the \(.applicationName) metronome"],
+                    shortTitle: "Metronome", systemImageName: "metronome")
     }
 }

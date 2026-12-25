@@ -60,6 +60,13 @@ final class TunerEngine {
 
     func start() async {
         guard status != .starting, status != .running else { return }
+        #if DEBUG
+        if ScreenshotMode.isOn {  // README shots: a steady A2, 3 cents sharp (in tune), without the mic
+            status = .running
+            frequency = 110 * pow(2, 3.0 / 1200)
+            return
+        }
+        #endif
         status = .starting
         startID += 1
         let id = startID

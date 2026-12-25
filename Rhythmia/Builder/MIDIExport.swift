@@ -2,7 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Standard MIDI file (format 0) of the builder pattern on the GM drum channel.
-/// Layer 1's steps are quarter notes, like BPM; other layers split the same bar evenly.
+/// Layer 1's steps are quarter notes, like BPM; other layers split the same bar evenly, or in a
+/// polymeter are quarter notes too, each layer cycling through its own beats.
 enum MIDIExport {
     static let ppq = 480
 
@@ -13,20 +14,30 @@ enum MIDIExport {
         case .click: 37  // side stick
         case .beep: 56   // cowbell
         case .bell: 81   // open triangle
+        case .rim: 37    // side stick
+        case .clave: 75
+        case .hihat: 42  // closed hi-hat
+        case .cowbell: 56
+        case .kick: 36   // bass drum 1
         }
     }
 
-    static func data(layers: [Layer], bpm: Double, bars: Int = 4, accent: Bool = true) -> Data {
+    static func data(layers: [Layer], bpm: Double, bars: Int = 4, accent: Bool = true, polymeter: Bool = false) -> Data {
         guard let first = layers.first else { return Data() }
         let barTicks = first.steps * ppq
         var events: [(tick: Int, bytes: [UInt8])] = []
-        for bar in 0..<bars {
-            for (i, layer) in layers.enumerated() {
-                for step in 0..<layer.steps where layer.plays(step) {
-                    let tick = bar * barTicks + (step * barTicks + layer.steps / 2) / layer.steps
-                    let velocity: UInt8 = accent && step == 0 ? 120 : (i == 0 ? 100 : 90)
-                    events.append((tick, [0x99, note(layer.sound), velocity]))
-                    events.append((tick + ppq / 8, [0x89, note(layer.sound), 0]))
+        func add(_ layer: Layer, _ i: Int, _ step: Int, at tick: Int) {
+            guard layer.plays(step) else { return }
+            let velocity: UInt8 = accent && layer.accented(step) ? 120 : (i == 0 ? 100 : 90)
+            events.append((tick, [0x99, note(layer.sound), velocity]))
+            events.append((tick + ppq / 8, [0x89, note(layer.sound), 0]))
+        }
+        for (i, layer) in layers.enumerated() {
+            if polymeter {
+                for beat in 0..<bars * first.steps { add(layer, i, beat % layer.steps, at: beat * ppq) }
+            } else {
+                for bar in 0..<bars {
+                    for step in 0..<layer.steps { add(layer, i, step, at: bar * barTicks + (step * barTicks + layer.steps / 2) / layer.steps) }
                 }
             }
         }

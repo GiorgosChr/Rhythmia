@@ -8,12 +8,19 @@ struct TunerView: View {
     @AppStorage("tuneTolerance") private var tolerance = 5.0
     @AppStorage("tuningID") private var tuningID = Tuning.standard.id
     @AppStorage("customTunings") private var customData = Data()
+    @AppStorage("tunerStrobe") private var strobe = false
     @State private var lockedString: Int?
     @State private var editing: Tuning?
+    @State private var tone = ToneGenerator()
 
     private var customTunings: [Tuning] { (try? JSONDecoder().decode([Tuning].self, from: customData)) ?? [] }
     /// nil = chromatic.
-    private var tuning: Tuning? { (Tuning.presets + customTunings).first { $0.id == tuningID } }
+    private var tuning: Tuning? {
+        #if DEBUG
+        if ScreenshotMode.isOn { return .standard }  // README shots: standard tuning, whatever is saved
+        #endif
+        return (Tuning.presets + customTunings).first { $0.id == tuningID }
+    }
 
     var body: some View {
         Group {
@@ -36,7 +43,7 @@ struct TunerView: View {
             metronome.stop()  // the mic would hear the clicks
             Task { await tuner.start() }
         }
-        .onDisappear { tuner.stop() }
+        .onDisappear { tuner.stop(); tone.stop() }
         .onChange(of: tuningID) { lockedString = nil }
         .sheet(item: $editing) { t in
             TuningEditor(tuning: t, isNew: !customTunings.contains { $0.id == t.id }, onSave: save, onDelete: { delete(t) })
@@ -58,9 +65,16 @@ struct TunerView: View {
             }
 
             VStack(spacing: 12) {
-                CentsGauge(cents: note?.cents, tolerance: tolerance)
-                    .aspectRatio(2, contentMode: .fit)
-                    .frame(maxWidth: 340)
+                Group {
+                    if strobe {
+                        StrobeView(cents: note?.cents, inTune: inTune).frame(height: 120)
+                    } else {
+                        CentsGauge(cents: note?.cents, tolerance: tolerance).aspectRatio(2, contentMode: .fit)
+                    }
+                }
+                .frame(maxWidth: 340)
+                .transition(.opacity)
+                .animation(.easeInOut(duration: 0.25), value: strobe)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(note?.name ?? "–").font(.system(size: 88, weight: .bold, design: .rounded))
                     Text(note.map { "\($0.octave)" } ?? " ").font(.title.bold()).foregroundStyle(.secondary)
@@ -81,6 +95,12 @@ struct TunerView: View {
 
             if let tuning { strings(tuning, target: target, inTune: inTune) }
 
+            HStack(spacing: 16) {
+                PillPicker(selection: $strobe, options: [false, true]) { Text($0 ? "Strobe" : "Needle") }
+                    .frame(width: 180)
+                referenceButton(tuning)
+            }
+
             // Side by side when there's room, stacked on narrow phones.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 24) { a4Stepper; tolerancePicker }
@@ -89,6 +109,24 @@ struct TunerView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
+    }
+
+    /// Plays the locked string (or A4 in chromatic mode) so you can tune by ear. The tuner pauses
+    /// meanwhile, because the mic would hear the tone.
+    private func referenceButton(_ tuning: Tuning?) -> some View {
+        let midi = tuning.map { $0.strings[lockedString ?? 0] } ?? 69
+        let playing = tone.frequency != nil
+        return Button(playing ? "Stop tone" : "Play \(Note.label(midi: midi))", systemImage: playing ? "speaker.slash.fill" : "speaker.wave.2.fill") {
+            if playing {
+                tone.stop()
+                Task { await tuner.start() }
+            } else {
+                tuner.stop()
+                tone.play(Note.frequency(midi: midi, a4: a4))
+            }
+        }
+        .buttonStyle(.bordered)
+        .help(tuning == nil ? "Play A4" : "Play the locked string (lock one by tapping it), or the lowest string")
     }
 
     private var a4Stepper: some View {

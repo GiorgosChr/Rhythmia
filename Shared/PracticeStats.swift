@@ -63,6 +63,12 @@ enum StatsSnapshot {
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent("stats.json")
     }
 
+    /// Small settings the widget shows (the daily goal), in the shared app-group defaults.
+    static var defaults: UserDefaults? {
+        guard url != nil, let group = Bundle.main.object(forInfoDictionaryKey: "RhythmiaAppGroup") as? String else { return nil }
+        return UserDefaults(suiteName: group)
+    }
+
     static func write(_ entries: [PracticeEntry]) {
         guard let url, let data = try? JSONEncoder().encode(entries) else { return }
         try? data.write(to: url, options: .atomic)

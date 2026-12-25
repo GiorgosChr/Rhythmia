@@ -7,7 +7,7 @@
 
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(TeamIdentifierPrefix)com.giorgoschr.Rhythmia</string>
+		<string>$(RHYTHMIA_APP_GROUP)</string>
 	</array>
 </dict>
 </plist>

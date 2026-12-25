@@ -10,6 +10,7 @@ struct StatsView: View {
     /// Running manual timer: start time (seconds since 1970), 0 when stopped. Survives relaunches.
     @AppStorage("timerStart") private var timerStart = 0.0
     @AppStorage("timerKind") private var timerKind = SessionKind.practice
+    @AppStorage("dailyGoal") private var goalMinutes = 30
 
     var body: some View {
         let entries = sessions.map(\.entry).filter { $0.kind == kind }
@@ -26,16 +27,29 @@ struct StatsView: View {
                 timerCard
 
                 VStack(spacing: 20) {
+                    if kind == .practice {
+                        GoalCard(today: PracticeStats.total(entries, in: calendar.dateInterval(of: .day, for: now)!))
+                    }
                     HStack(spacing: 12) {
                         StatTile(title: "Today", value: PracticeStats.format(PracticeStats.total(entries, in: calendar.dateInterval(of: .day, for: now)!)))
                         StatTile(title: "This week", value: PracticeStats.format(PracticeStats.total(entries, in: calendar.dateInterval(of: .weekOfYear, for: now)!)))
                         StatTile(title: "Streak", value: streak == 1 ? "1 day" : "\(streak) days")
                     }
 
-                    Chart(PracticeStats.daily(entries, days: 14, now: now)) { day in
-                        BarMark(x: .value("Day", day.day, unit: .day), y: .value("Minutes", day.seconds / 60))
-                            .foregroundStyle(color.gradient)
-                            .cornerRadius(4)
+                    Chart {
+                        ForEach(PracticeStats.daily(entries, days: 14, now: now)) { day in
+                            BarMark(x: .value("Day", day.day, unit: .day), y: .value("Minutes", day.seconds / 60))
+                                .foregroundStyle(color.gradient)
+                                .cornerRadius(4)
+                        }
+                        if kind == .practice {
+                            RuleMark(y: .value("Goal", goalMinutes))
+                                .foregroundStyle(Palette.accent.opacity(0.6))
+                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                                .annotation(position: .top, alignment: .leading) {
+                                    Text("goal").font(.caption2).foregroundStyle(.secondary)
+                                }
+                        }
                     }
                     .chartYAxisLabel("min")
                     .frame(height: 220)
