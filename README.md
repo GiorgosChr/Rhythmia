@@ -4,7 +4,7 @@
 
 A metronome, polyrhythm builder, tuner and practice tracker for macOS and iOS, built with SwiftUI.
 
-**Version 1.0**, the first version of the app. See [Releases](https://github.com/GiorgosChr/Rhythmia/releases) for the version history.
+**Version 2.1**. See [Releases](https://github.com/GiorgosChr/Rhythmia/releases) for the version history.
 
 ## Features
 
