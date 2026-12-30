@@ -22,3 +22,13 @@ The widget needs the app signed with a team: select the **Rhythmia** and **Rhyth
 4. The first time, trust the developer on the phone under Settings → General → VPN & Device Management.
 
 To try it without a phone, choose an iPhone simulator instead.
+
+## Syncing stats between Mac and iPhone
+
+Stats sync through iCloud. This needs a paid Apple Developer Program membership (a free Apple ID can't use iCloud), so it is off by default.
+
+1. Set your team on the **Rhythmia** target, as above.
+2. In the **Rhythmia** target's **Build Settings**, add a user-defined setting `RHYTHMIA_CLOUD` with the value `-Cloud`. This switches to the entitlements with the iCloud container `iCloud.com.giorgoschr.Rhythmia`.
+3. Build and run on both devices, signed in to the same iCloud account.
+
+From the terminal, pass `DEVELOPMENT_TEAM=<your team> RHYTHMIA_CLOUD=-Cloud` to `xcodebuild`.

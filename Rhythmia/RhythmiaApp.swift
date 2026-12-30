@@ -1,4 +1,5 @@
 import AppIntents
+import CoreData
 import SwiftData
 import SwiftUI
 
@@ -18,7 +19,8 @@ struct RhythmiaApp: App {
         #if DEBUG
         if ScreenshotMode.isOn { return ScreenshotMode.demoContainer() }
         #endif
-        return try! ModelContainer(for: PracticeSession.self)
+        // Syncs through the iCloud container in the entitlements; local-only when the app has none.
+        return try! ModelContainer(for: PracticeSession.self, configurations: ModelConfiguration(cloudKitDatabase: .automatic))
     }()
 
     var body: some Scene {
@@ -112,6 +114,10 @@ struct RootView: View {
                 // Set the Dock icon explicitly: LaunchServices can keep showing a stale or generic icon for dev builds.
                 if let icon = NSImage(named: "AppIcon") { NSApp.applicationIconImage = icon }
                 #endif
+            }
+            // Sessions synced from another device: refresh the widget's copy.
+            .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange).receive(on: RunLoop.main)) { _ in
+                PracticeSession.syncWidget(context)
             }
             .onReceive(NotificationCenter.default.publisher(for: Self.willTerminate)) { _ in
                 metronome.stop()  // logs the running session

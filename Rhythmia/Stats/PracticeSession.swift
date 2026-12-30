@@ -2,13 +2,14 @@ import Foundation
 import SwiftData
 import WidgetKit
 
+/// Synced through iCloud (CloudKit), so every property needs a default.
 @Model
 final class PracticeSession {
-    var start: Date
-    var duration: TimeInterval
-    var bpm: Int
+    var start: Date = Date.distantPast
+    var duration: TimeInterval = 0
+    var bpm: Int = 0
     /// "4" for one rhythm, "3:2" for a polyrhythm, "" for a timed session.
-    var rhythms: String
+    var rhythms: String = ""
     var kind: String = SessionKind.practice.rawValue
 
     init(start: Date, duration: TimeInterval, bpm: Int, rhythms: String, kind: SessionKind) {

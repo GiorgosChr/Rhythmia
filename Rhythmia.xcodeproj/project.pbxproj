@@ -451,8 +451,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Rhythmia/Rhythmia.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Rhythmia/Rhythmia-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Rhythmia/Rhythmia$(RHYTHMIA_CLOUD).entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Rhythmia/Rhythmia-iOS$(RHYTHMIA_CLOUD).entitlements";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				RHYTHMIA_APP_GROUP = "$(TeamIdentifierPrefix)com.giorgoschr.Rhythmia";
 				"RHYTHMIA_APP_GROUP[sdk=iphone*]" = group.com.giorgoschr.Rhythmia;
@@ -496,8 +496,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Rhythmia/Rhythmia.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Rhythmia/Rhythmia-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Rhythmia/Rhythmia$(RHYTHMIA_CLOUD).entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Rhythmia/Rhythmia-iOS$(RHYTHMIA_CLOUD).entitlements";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				RHYTHMIA_APP_GROUP = "$(TeamIdentifierPrefix)com.giorgoschr.Rhythmia";
 				"RHYTHMIA_APP_GROUP[sdk=iphone*]" = group.com.giorgoschr.Rhythmia;

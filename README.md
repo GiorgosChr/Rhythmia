@@ -14,7 +14,7 @@ A metronome, polyrhythm builder, tuner and practice tracker for macOS and iOS, b
 - **Practice tools**: tap tempo, subdivisions, count-in, silent bars, a speed trainer, 9 click sounds, haptics and a screen flash on the beat.
 - **Presets and setlists** to step through songs live, and sharing as a link or a short video with sound.
 - **Tuner**: chromatic or guitar tunings (6- and 7-string standard, drop, open, and your own), needle or strobe display, a reference tone, and a choice of input device.
-- **Stats**: practice and recording time, a streak, a daily goal with reminders, and a chart.
+- **Stats**: practice and recording time, a streak, a daily goal with reminders, and a chart, synced between Mac and iPhone through iCloud ([setup](INSTALL.md#syncing-stats-between-mac-and-iphone)).
 - **Widgets** on macOS and iOS (including the Lock Screen), a Live Activity, Siri shortcuts, and an **Apple Watch** app that taps the beat on your wrist.
 
 See **[USAGE.md](USAGE.md)** for how to use each section and what every feature does.
